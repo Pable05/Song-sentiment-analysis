@@ -1,36 +1,127 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sonalityfy - Discover Your Music Personality
+
+Connect your Spotify account, analyze your listening history, and get a shareable breakdown of your music personality.
+
+Built with **Next.js 16**, **Spotify Web API**, **PostgreSQL**, and **Prisma**.
+
+## Features
+
+- **Spotify OAuth Login** - One-click connection via Spotify
+- **Listening Analysis** - Analyzes your top 50 tracks and artists (audio features: energy, danceability, valence, acousticness, instrumentalness, tempo)
+- **Personality Engine** - Maps your audio DNA to one of 7 personality types (The Energizer, Groove Master, Sunshine Soul, Deep Diver, Night Owl, Melancholic Poet, The Adventurer)
+- **Audio DNA Visualization** - Animated trait bars showing your scores
+- **Shareable Personality Cards** - Unique URL for each personality with OG image generation
+- **Social Sharing** - One-click sharing to X/Twitter with copy-to-clipboard
+
+## Tech Stack
+
+| Layer       | Technology                     |
+|-------------|-------------------------------|
+| Framework   | Next.js 16 (App Router)       |
+| Language    | TypeScript                     |
+| Styling     | Tailwind CSS v4               |
+| Animation   | Framer Motion                  |
+| Database    | PostgreSQL + Prisma 7          |
+| Auth        | NextAuth.js + Spotify Provider |
+| OG Images   | @vercel/og (Satori)           |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 22+
+- PostgreSQL
+- Spotify Developer Account
+
+### 1. Clone and install
+
+```bash
+git clone <repo-url>
+cd spotify-personality
+npm install
+```
+
+### 2. Set up environment variables
+
+```bash
+cp .env.example .env
+```
+
+Fill in your values:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `NEXTAUTH_URL` | Your app URL (http://localhost:3000 for dev) |
+| `NEXTAUTH_SECRET` | Random secret (`openssl rand -base64 32`) |
+| `SPOTIFY_CLIENT_ID` | From [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) |
+| `SPOTIFY_CLIENT_SECRET` | From Spotify Developer Dashboard |
+
+### 3. Set up Spotify App
+
+1. Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
+2. Create a new app
+3. Add `http://localhost:3000/api/auth/callback/spotify` as a redirect URI
+4. Copy Client ID and Client Secret to your `.env`
+
+### 4. Set up database
+
+```bash
+npx prisma migrate dev
+```
+
+### 5. Run the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    page.tsx                    # Landing page (redirects to /dashboard if logged in)
+    dashboard/page.tsx          # Main dashboard with analysis trigger
+    personality/[id]/page.tsx   # Shareable personality page
+    api/
+      auth/[...nextauth]/      # NextAuth route handler
+      analyze/                 # POST endpoint to analyze listening data
+      og/[id]/                 # Dynamic OG image generation
+  components/
+    PersonalityCard.tsx         # Main personality result card
+    DashboardClient.tsx         # Dashboard interaction logic
+    LandingHero.tsx             # Animated landing page
+    TraitBar.tsx                # Animated trait visualization
+    ShareButtons.tsx            # Social sharing buttons
+    LoginButton.tsx             # Spotify login/logout
+    Navbar.tsx                  # Navigation bar
+    Providers.tsx               # NextAuth session provider
+  lib/
+    auth.ts                     # NextAuth configuration
+    prisma.ts                   # Prisma client singleton
+    spotify.ts                  # Spotify API helpers
+    personality.ts              # Personality analysis engine
+prisma/
+  schema.prisma                 # Database schema
+```
 
-## Learn More
+## Personality Types
 
-To learn more about Next.js, take a look at the following resources:
+| Type | Emoji | Criteria |
+|------|-------|----------|
+| The Energizer | ⚡ | High energy + danceability + valence |
+| The Groove Master | 🕺 | Very high danceability |
+| The Sunshine Soul | ☀️ | High positivity/valence |
+| The Deep Diver | 🌊 | High acousticness or instrumentalness |
+| The Night Owl | 🌙 | Low energy + low valence |
+| The Melancholic Poet | 🎵 | Low valence + moderate acousticness |
+| The Adventurer | 🌍 | Default / genre-diverse listeners |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Deploy on [Vercel](https://vercel.com) with a PostgreSQL database (e.g. Neon, Supabase, or Vercel Postgres).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Make sure to set all environment variables in your deployment platform.
